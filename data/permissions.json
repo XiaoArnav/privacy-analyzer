@@ -1,0 +1,45 @@
+{
+  "schema_version": "1.0",
+  "permissions": {
+    "android.permission.CAMERA": {
+      "category": "Camera",
+      "explanation": "Allows the app to request access to the device camera to capture photos or video.",
+      "recommendation": "Consider whether camera features are essential to the app. On modern Android versions, users can grant access only while using the app or deny it."
+    },
+    "android.permission.RECORD_AUDIO": {
+      "category": "Microphone",
+      "explanation": "Allows the app to request access to the device microphone to record audio.",
+      "recommendation": "Check whether the app needs voice input, calls, or audio recording. Deny microphone permission if those features are not used."
+    },
+    "android.permission.ACCESS_COARSE_LOCATION": {
+      "category": "Approximate Location",
+      "explanation": "Allows the app to request an approximate device location (for example, neighborhood or city level).",
+      "recommendation": "Approximate location is generally less sensitive than precise location. Grant it only when location-aware features are needed."
+    },
+    "android.permission.ACCESS_FINE_LOCATION": {
+      "category": "Precise Location",
+      "explanation": "Allows the app to request a precise device location (for example, street-level GPS coordinates).",
+      "recommendation": "Verify whether the app truly requires exact location or if approximate location is sufficient."
+    },
+    "android.permission.READ_CONTACTS": {
+      "category": "Contacts",
+      "explanation": "Allows the app to request read access to saved contact entries on the device.",
+      "recommendation": "Grant contacts access only if you intentionally want the app to view or match people in your address book."
+    },
+    "android.permission.WRITE_CONTACTS": {
+      "category": "Contacts",
+      "explanation": "Allows the app to request permission to add or modify contact entries on the device.",
+      "recommendation": "Be cautious with contact-modification access unless the app specifically manages contacts."
+    },
+    "android.permission.INTERNET": {
+      "category": "Internet Access",
+      "explanation": "Allows the app to open network sockets and send or receive data over the internet.",
+      "recommendation": "Most online apps declare this permission. It does not reveal which servers are contacted or what data is transmitted."
+    },
+    "android.permission.POST_NOTIFICATIONS": {
+      "category": "Notifications",
+      "explanation": "Allows the app to request permission to display notifications on Android 13 and newer.",
+      "recommendation": "Disable notifications in system settings if alerts are not helpful or reveal sensitive information on the lock screen."
+    }
+  }
+}
