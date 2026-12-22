@@ -1,0 +1,42 @@
+{
+  "schema_version": "1.0",
+  "negation_phrases": [
+    "do not",
+    "don't",
+    "does not",
+    "doesn't",
+    "will not",
+    "won't",
+    "never",
+    "no longer",
+    "cannot",
+    "can't",
+    "without",
+    "not collect",
+    "not share",
+    "not sell",
+    "not track",
+    "not store",
+    "not retain",
+    "not use",
+    "refrain from"
+  ],
+  "conditional_phrases": [
+    "may",
+    "might",
+    "could",
+    "sometimes",
+    "optionally",
+    "depending on",
+    "if you",
+    "when you",
+    "in some cases",
+    "certain",
+    "generally",
+    "typically",
+    "possibly",
+    "as needed",
+    "where required"
+  ],
+  "categories": []
+}
