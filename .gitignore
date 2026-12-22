@@ -221,3 +221,7 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# macOS files and local Pages build folder
+.DS_Store
+_site/
