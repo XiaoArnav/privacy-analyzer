@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="app-mode" content="server">
+  <title>Privacy Analyzer</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+
+  <div class="page-wrapper">
+    <header class="site-header">
+      <h1>Privacy Analyzer</h1>
+      <p class="subtitle">Digital Personal Data Privacy Awareness and Permission Analyzer</p>
+      <nav aria-label="Main navigation">
+        <ul class="nav-list">
+          <li><a href="#home" data-section="home">Home</a></li>
+          <li><a href="#policy" data-section="policy">Privacy Policy</a></li>
+          <li><a href="#permissions" data-section="permissions">App Permissions</a></li>
+          <li><a href="#about" data-section="about">About</a></li>
+        </ul>
+      </nav>
+    </header>
+
+    <hr>
+
+    <p id="mode-notice" class="notice-box" hidden></p>
+
+    <main id="main-content">
+      <section id="home" class="page-section" aria-labelledby="home-heading">
+        <h2 id="home-heading">Welcome</h2>
+        <p>
+          Privacy Analyzer is a simple educational web application that helps readers
+          spot common personal-data mentions inside privacy policies and understand
+          declared permissions inside <code>AndroidManifest.xml</code> files.
+        </p>
+
+        <h3>Quick Start</h3>
+        <ul>
+          <li>
+            <a href="#policy" data-section="policy">Analyze a Privacy Policy</a> —
+            paste policy text to look for mentions of location, contacts, device
+            identifiers, advertising, third-party sharing, retention, and deletion.
+          </li>
+          <li>
+            <a href="#permissions" data-section="permissions">Analyze App Permissions</a> —
+            paste an <code>AndroidManifest.xml</code> file to inspect declared Android
+            permissions using a local JSON catalogue.
+          </li>
+          <li>
+            <a href="#about" data-section="about">Read About &amp; Limitations</a> —
+            understand how the rules work and what this tool cannot verify.
+          </li>
+        </ul>
+
+        <h3>Privacy Awareness Basics</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">Topic</th>
+                <th scope="col">Why It Matters</th>
+                <th scope="col">Practical Question to Ask</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Location data</td>
+                <td>Approximate or precise coordinates can reveal where a user lives or travels.</td>
+                <td>Does the app need location continuously, or only when I use a map feature?</td>
+              </tr>
+              <tr>
+                <td>Contacts</td>
+                <td>Contact lists include information about other people, not just the device owner.</td>
+                <td>Can I use the app without uploading my entire address book?</td>
+              </tr>
+              <tr>
+                <td>Device identifiers &amp; ads</td>
+                <td>Identifiers and cookies can help recognize returning devices across sessions.</td>
+                <td>Are opt-out or cookie preferences clearly provided?</td>
+              </tr>
+              <tr>
+                <td>Sharing, retention &amp; deletion</td>
+                <td>Policies often explain who receives data and how long records are stored.</td>
+                <td>Is there a concrete retention window and a clear way to request deletion?</td>
+              </tr>
+              <tr>
+                <td>App permissions</td>
+                <td>A manifest lists capabilities an app may request from Android.</td>
+                <td>Does each declared permission match a feature I actually expect to use?</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <p>
+          <strong>Important note:</strong> Submitted text is processed only to perform
+          the requested analysis. This project does not store submitted documents,
+          send them to external services, or calculate fabricated privacy scores.
+        </p>
+      </section>
+
+      <section id="policy" class="page-section" aria-labelledby="policy-heading">
+        <h2 id="policy-heading">Privacy Policy Analyzer</h2>
+        <p>
+          Paste plain-text privacy policy excerpts below. The analyzer uses local
+          keyword rules to highlight matching excerpts with conservative handling for
+          negated and conditional sentences.
+        </p>
+
+        <form id="policy-form" novalidate>
+          <fieldset>
+            <legend>Policy Text Input</legend>
+            <label for="policy-input">Privacy policy text (maximum 50,000 characters):</label>
+            <textarea
+              id="policy-input"
+              name="policy_text"
+              rows="10"
+              placeholder="Paste privacy policy text here..."
+            ></textarea>
+            <div class="button-row">
+              <button type="submit">Analyze Policy</button>
+              <button type="button" id="load-policy-sample">Load Sample Policy</button>
+              <button type="button" id="clear-policy">Clear</button>
+            </div>
+          </fieldset>
+        </form>
+
+        <div id="policy-error" class="error-box" role="alert" hidden></div>
+        <div id="policy-results" class="results-area" aria-live="polite"></div>
+      </section>
+
+      <section id="permissions" class="page-section" aria-labelledby="permissions-heading">
+        <h2 id="permissions-heading">Application Permission Analyzer</h2>
+        <p>
+          Paste the XML contents of an <code>AndroidManifest.xml</code> file below.
+          APK files are not executed, and unsafe XML declarations such as
+          <code>DOCTYPE</code> or <code>ENTITY</code> are rejected before parsing.
+        </p>
+
+        <form id="permissions-form" novalidate>
+          <fieldset>
+            <legend>Manifest XML Input</legend>
+            <label for="permissions-input">AndroidManifest.xml content (maximum 100,000 characters):</label>
+            <textarea
+              id="permissions-input"
+              name="manifest_xml"
+              rows="12"
+              placeholder="Paste AndroidManifest.xml content here..."
+            ></textarea>
+            <div class="button-row">
+              <button type="submit">Analyze Permissions</button>
+              <button type="button" id="load-manifest-sample">Load Sample Manifest</button>
+              <button type="button" id="clear-permissions">Clear</button>
+            </div>
+          </fieldset>
+        </form>
+
+        <div id="permissions-error" class="error-box" role="alert" hidden></div>
+        <div id="permissions-results" class="results-area" aria-live="polite"></div>
+      </section>
+
+      <section id="about" class="page-section" aria-labelledby="about-heading">
+        <h2 id="about-heading">About, Methodology, and Limitations</h2>
+
+        <h3>Purpose</h3>
+        <p>
+          Privacy Analyzer is a first-year BTech AIML semester project designed to
+          demonstrate clear, transparent, beginner-friendly software engineering for
+          personal-data privacy awareness.
+        </p>
+
+        <h3>Methodology</h3>
+        <ul>
+          <li>
+            <strong>Privacy policy module:</strong> splits pasted text into sentence-like
+            segments, checks case-insensitive keyword rules from
+            <code>data/privacy_rules.json</code>, avoids duplicate matches for repeated
+            keywords in the same sentence, and marks simple negations and conditional
+            wording conservatively.
+          </li>
+          <li>
+            <strong>Permission module:</strong> rejects unsafe XML declarations, parses
+            XML safely (<code>defusedxml</code> in the Python backend; strict DTD/entity
+            blocking plus <code>DOMParser</code> in static GitHub Pages mode), and looks
+            up declared permissions in <code>data/permissions.json</code>.
+          </li>
+          <li>
+            <strong>Shared output structure:</strong> both engines return versioned
+            findings containing category, description, source type, evidence, and
+            recommendation, which also power the downloadable plain-text report.
+          </li>
+        </ul>
+
+        <h3>Limitations</h3>
+        <ul>
+          <li>Keyword rules cannot interpret legal contracts, subtle wording, or missing disclosures.</li>
+          <li>Finding no matching privacy-policy keywords does <strong>not</strong> mean a policy is safe.</li>
+          <li>A declared Android permission does <strong>not</strong> prove actual data access, misuse, or surveillance.</li>
+          <li>The analyzer does not scan URLs, websites, cookies, live network traffic, or APK binaries.</li>
+          <li>This application does not claim legal compliance, complete security, or AI/ML inference.</li>
+        </ul>
+
+        <h3>Technology Stack</h3>
+        <p>
+          Python, Flask, <code>defusedxml</code> (for safe XML parsing in Python),
+          JSON, HTML, CSS, Vanilla JavaScript, Python <code>unittest</code>, Git/GitHub,
+          and GitHub Actions. When hosted on GitHub Pages, the site runs in static
+          browser-only mode using the same JSON rule files because GitHub Pages does not
+          execute Python servers.
+        </p>
+      </section>
+    </main>
+
+    <hr>
+
+    <footer class="site-footer">
+      <p>
+        Privacy Analyzer &mdash; Educational rule-based project. No user data is stored,
+        logged, or sent to external services.
+      </p>
+    </footer>
+  </div>
+
+  <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>
