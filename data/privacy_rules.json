@@ -38,5 +38,151 @@
     "as needed",
     "where required"
   ],
-  "categories": []
+  "categories": [
+    {
+      "name": "Location Information",
+      "keywords": [
+        "location",
+        "gps",
+        "geolocation",
+        "ip address",
+        "physical address",
+        "precise location",
+        "approximate location",
+        "coordinates"
+      ],
+      "explanation": "This excerpt mentions location-related information, which can indicate where a device or user is located.",
+      "negated_explanation": "This excerpt contains a negative statement about location-related information, so it should not be treated as confirmed collection.",
+      "conditional_explanation": "This excerpt uses conditional or ambiguous wording about location-related information. It does not confirm collection for every user.",
+      "recommendation": "Check whether the service explains why location is needed and whether location sharing can be turned off in settings.",
+      "negated_recommendation": "Read surrounding sentences to verify there are no separate exceptions for location data."
+    },
+    {
+      "name": "Contact Information",
+      "keywords": [
+        "email address",
+        "email",
+        "phone number",
+        "contacts",
+        "contact list",
+        "address book",
+        "mailing address",
+        "telephone"
+      ],
+      "explanation": "This excerpt mentions contact details such as email addresses, phone numbers, or contact lists.",
+      "negated_explanation": "This excerpt contains a negative statement about contact information, so it should not be treated as confirmed collection.",
+      "conditional_explanation": "This excerpt uses conditional or ambiguous wording about contact information. It does not confirm collection in all situations.",
+      "recommendation": "Confirm whether providing contact details is optional and how those details are protected or used for communication.",
+      "negated_recommendation": "Verify whether exceptions exist for account recovery, support messages, or legal requests."
+    },
+    {
+      "name": "Device Identifiers",
+      "keywords": [
+        "device id",
+        "device identifier",
+        "device identifiers",
+        "imei",
+        "mac address",
+        "advertising id",
+        "android id",
+        "idfa",
+        "serial number",
+        "hardware identifier",
+        "device information"
+      ],
+      "explanation": "This excerpt mentions device identifiers or technical device details that can distinguish one device from another.",
+      "negated_explanation": "This excerpt contains a negative statement about device identifiers, so it should not be treated as confirmed collection.",
+      "conditional_explanation": "This excerpt uses conditional or ambiguous wording about device identifiers. It does not confirm collection on every device.",
+      "recommendation": "Review whether device identifiers are used only for basic operation and security or also for analytics and profiling.",
+      "negated_recommendation": "Check whether third-party libraries or crash reporters separately collect device metadata."
+    },
+    {
+      "name": "Advertising and Tracking",
+      "keywords": [
+        "advertising",
+        "targeted ads",
+        "personalized ads",
+        "ad network",
+        "cookies",
+        "cookie",
+        "tracking",
+        "web beacon",
+        "pixel",
+        "analytics",
+        "cross-site",
+        "behavioral"
+      ],
+      "explanation": "This excerpt mentions advertising, cookies, analytics, or tracking technologies that may observe user activity.",
+      "negated_explanation": "This excerpt contains a negative statement about advertising or tracking, so it should not be treated as confirmed tracking.",
+      "conditional_explanation": "This excerpt uses conditional or ambiguous wording about advertising, cookies, or tracking. Actual behavior may depend on your settings.",
+      "recommendation": "Look for opt-out controls, cookie settings, and a clear explanation of whether activity is tracked across different websites or apps.",
+      "negated_recommendation": "Check whether essential cookies or basic server logs are described separately from advertising trackers."
+    },
+    {
+      "name": "Third-Party Data Sharing",
+      "keywords": [
+        "third party",
+        "third parties",
+        "third-party",
+        "share your data",
+        "share your personal",
+        "share personal",
+        "share information",
+        "service providers",
+        "partners",
+        "affiliates",
+        "sell your data",
+        "sell your personal",
+        "sell personal",
+        "data broker",
+        "data brokers",
+        "disclose"
+      ],
+      "explanation": "This excerpt mentions sharing, disclosing, or transferring data with external organizations such as partners, affiliates, or service providers.",
+      "negated_explanation": "This excerpt contains a negative statement about sharing or selling data, so it should not be treated as confirmed third-party sharing.",
+      "conditional_explanation": "This excerpt uses conditional or ambiguous wording about sharing data with third parties. It does not confirm whether data is shared for every user.",
+      "recommendation": "Check whether the policy names the categories of recipients, the purpose of sharing, and whether you can limit or opt out of sharing.",
+      "negated_recommendation": "Look for clauses covering legal obligations, service providers, or business transfers that may still permit sharing."
+    },
+    {
+      "name": "Data Retention",
+      "keywords": [
+        "retain",
+        "retention",
+        "store your data",
+        "keep your data",
+        "keep your information",
+        "how long",
+        "storage period",
+        "as long as necessary",
+        "archive",
+        "saved for"
+      ],
+      "explanation": "This excerpt mentions how long personal data is stored, retained, or archived.",
+      "negated_explanation": "This excerpt contains a negative statement about retaining or storing data, so it should not be treated as confirmed long-term storage.",
+      "conditional_explanation": "This excerpt uses conditional or ambiguous wording about data retention. The exact storage duration may be unclear or vary by case.",
+      "recommendation": "Look for concrete time limits rather than vague phrases like 'as long as necessary', and check what happens to backups.",
+      "negated_recommendation": "Confirm whether temporary logs or legally required records follow a separate retention schedule."
+    },
+    {
+      "name": "Data Deletion",
+      "keywords": [
+        "delete",
+        "deletion",
+        "erase",
+        "erasure",
+        "remove your data",
+        "remove your information",
+        "request deletion",
+        "close your account",
+        "right to be forgotten",
+        "purge"
+      ],
+      "explanation": "This excerpt mentions deleting, erasing, or removing personal data or closing an account.",
+      "negated_explanation": "This excerpt states that some data may not be deleted or mentions a limitation on deletion.",
+      "conditional_explanation": "This excerpt uses conditional or ambiguous wording about data deletion. Check the exact conditions required to complete removal.",
+      "recommendation": "Check how to submit a deletion request, how long removal takes, and whether any records are excluded for legal reasons.",
+      "negated_recommendation": "Verify which records remain exempt from deletion and how long they are kept."
+    }
+  ]
 }
