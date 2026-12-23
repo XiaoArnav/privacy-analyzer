@@ -4,7 +4,7 @@ import json
 import os
 import re
 
-from engine.models import make_result
+from engine.models import make_finding, make_result
 
 MAX_POLICY_LENGTH = 50000
 RULES_PATH = os.path.join(
@@ -90,14 +90,72 @@ def analyze_policy(text, rules_path=RULES_PATH):
             error=error,
         )
 
-    # Matching steps are added in the next phases.
-    load_privacy_rules(rules_path)
-    return make_result(
-        analysis_type="privacy_policy",
-        findings=[],
-        summary=(
+    rules = load_privacy_rules(rules_path)
+    negation_phrases = rules.get("negation_phrases", [])
+    conditional_phrases = rules.get("conditional_phrases", [])
+    categories = rules.get("categories", [])
+
+    segments = split_into_segments(cleaned)
+    findings = []
+    seen = set()
+
+    for segment in segments:
+        normalized_segment = " ".join(segment.lower().split())
+        for category in categories:
+            category_name = category["name"]
+            dedupe_key = (category_name, normalized_segment)
+            if dedupe_key in seen:
+                continue
+
+            match = find_keyword_match(segment, category.get("keywords", []))
+            if not match:
+                continue
+
+            seen.add(dedupe_key)
+            status = classify_statement(
+                segment,
+                match.start(),
+                negation_phrases,
+                conditional_phrases,
+            )
+
+            if status == "negated":
+                description = category["negated_explanation"]
+                recommendation = category["negated_recommendation"]
+            elif status == "conditional":
+                description = category["conditional_explanation"]
+                recommendation = category["recommendation"]
+            else:
+                description = category["explanation"]
+                recommendation = category["recommendation"]
+
+            findings.append(
+                make_finding(
+                    category=category_name,
+                    description=description,
+                    source_type="privacy_policy",
+                    evidence=segment,
+                    recommendation=recommendation,
+                    status=status,
+                )
+            )
+
+    if findings:
+        matched_categories = sorted({item["category"] for item in findings})
+        summary = (
+            f"Identified {len(findings)} matching excerpt(s) across "
+            f"{len(matched_categories)} category/categories: "
+            f"{', '.join(matched_categories)}."
+        )
+    else:
+        summary = (
             "No matching privacy-policy categories were identified by the current "
             "keyword rules. This does not mean the policy is safe or collects no personal data."
-        ),
+        )
+
+    return make_result(
+        analysis_type="privacy_policy",
+        findings=findings,
+        summary=summary,
         limitations=POLICY_LIMITATIONS,
     )
