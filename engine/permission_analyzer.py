@@ -10,6 +10,8 @@ from defusedxml.common import DefusedXmlException
 from engine.models import make_result
 
 MAX_MANIFEST_LENGTH = 100000
+ANDROID_NAMESPACE = "{http://schemas.android.com/apk/res/android}"
+PERMISSION_TAGS = {"uses-permission", "uses-permission-sdk-23"}
 UNSAFE_DECLARATION_PATTERN = re.compile(
     r"<!\s*(doctype|entity|element|attlist|notation)\b",
     re.IGNORECASE,
@@ -38,6 +40,22 @@ def local_tag_name(tag):
     if "}" in tag:
         return tag.split("}", 1)[1]
     return tag
+
+
+def get_permission_name(element):
+    value = element.attrib.get(ANDROID_NAMESPACE + "name")
+    if value is None:
+        value = element.attrib.get("android:name")
+    if value is None:
+        return None
+    cleaned = value.strip()
+    return cleaned if cleaned else None
+
+
+def format_element_evidence(tag_name, permission_name):
+    if permission_name:
+        return f'<{tag_name} android:name="{permission_name}" />'
+    return f"<{tag_name} /> (missing android:name attribute)"
 
 
 def parse_manifest_xml(xml_text):
