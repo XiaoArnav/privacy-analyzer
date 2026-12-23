@@ -2,6 +2,7 @@
 
 import json
 import os
+import re
 
 from engine.models import make_result
 
@@ -23,6 +24,16 @@ POLICY_LIMITATIONS = [
 def load_privacy_rules(rules_path=RULES_PATH):
     with open(rules_path, "r", encoding="utf-8") as handle:
         return json.load(handle)
+
+
+def split_into_segments(text):
+    parts = re.split(r"(?<=[.!?])\s+|\n+|;\s+", text)
+    segments = []
+    for part in parts:
+        cleaned = part.strip()
+        if cleaned:
+            segments.append(cleaned)
+    return segments
 
 
 def validate_policy_text(text):
