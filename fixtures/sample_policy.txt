@@ -1,0 +1,10 @@
+Sample Privacy Policy (Example Input)
+
+We collect your email address and phone number when you create an account.
+Depending on your settings, our app may access your approximate location or GPS coordinates to show nearby services.
+We automatically record technical device identifiers such as your Android ID for troubleshooting and security.
+Our website uses cookies and analytics tools to understand how pages are visited.
+We do not sell your personal information to data brokers.
+We may share information with trusted service providers who operate hosting and customer support.
+We retain account records as long as necessary to provide our services and meet legal obligations.
+You may request deletion of your account data by contacting support.
