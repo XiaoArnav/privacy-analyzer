@@ -2,10 +2,18 @@
 
 import json
 import os
+import re
+
+from defusedxml import ElementTree as SafeET
+from defusedxml.common import DefusedXmlException
 
 from engine.models import make_result
 
 MAX_MANIFEST_LENGTH = 100000
+UNSAFE_DECLARATION_PATTERN = re.compile(
+    r"<!\s*(doctype|entity|element|attlist|notation)\b",
+    re.IGNORECASE,
+)
 PERMISSIONS_PATH = os.path.join(
     os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
     "data",
@@ -24,6 +32,39 @@ def load_permissions_catalogue(permissions_path=PERMISSIONS_PATH):
     with open(permissions_path, "r", encoding="utf-8") as handle:
         data = json.load(handle)
     return data.get("permissions", {})
+
+
+def local_tag_name(tag):
+    if "}" in tag:
+        return tag.split("}", 1)[1]
+    return tag
+
+
+def parse_manifest_xml(xml_text):
+    # Reject DTD/entity declarations before invoking the XML parser.
+    if UNSAFE_DECLARATION_PATTERN.search(xml_text):
+        return (
+            None,
+            "Unsafe XML declarations such as DOCTYPE or ENTITY are not allowed. "
+            "Remove them and try again.",
+        )
+
+    try:
+        root = SafeET.fromstring(
+            xml_text,
+            forbid_dtd=True,
+            forbid_entities=True,
+            forbid_external=True,
+        )
+    except DefusedXmlException:
+        return None, "Unsafe XML content is not permitted."
+    except SafeET.ParseError as exc:
+        return None, f"Malformed XML: {exc}"
+
+    if local_tag_name(root.tag) != "manifest":
+        return None, "Expected an AndroidManifest.xml document with a <manifest> root element."
+
+    return root, None
 
 
 def validate_manifest_text(xml_text):
