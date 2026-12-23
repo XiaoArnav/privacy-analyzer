@@ -53,6 +53,16 @@ def has_phrase(text, phrases):
     return False
 
 
+def classify_statement(segment, match_start, negation_phrases, conditional_phrases):
+    # Only check negation before the matched keyword so later clauses do not flip earlier ones.
+    prefix = segment[:match_start]
+    if has_phrase(prefix, negation_phrases):
+        return "negated"
+    if has_phrase(segment, conditional_phrases):
+        return "conditional"
+    return "mentioned"
+
+
 def validate_policy_text(text):
     if not isinstance(text, str):
         return None, "Privacy policy input must be plain text."
