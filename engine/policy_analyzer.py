@@ -36,6 +36,23 @@ def split_into_segments(text):
     return segments
 
 
+def find_keyword_match(segment, keywords):
+    for keyword in keywords:
+        pattern = r"\b" + re.escape(keyword) + r"\b"
+        match = re.search(pattern, segment, flags=re.IGNORECASE)
+        if match:
+            return match
+    return None
+
+
+def has_phrase(text, phrases):
+    for phrase in phrases:
+        pattern = r"\b" + re.escape(phrase) + r"\b"
+        if re.search(pattern, text, flags=re.IGNORECASE):
+            return True
+    return False
+
+
 def validate_policy_text(text):
     if not isinstance(text, str):
         return None, "Privacy policy input must be plain text."
