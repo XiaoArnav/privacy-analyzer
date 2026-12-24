@@ -7,7 +7,7 @@ import re
 from defusedxml import ElementTree as SafeET
 from defusedxml.common import DefusedXmlException
 
-from engine.models import make_result
+from engine.models import make_finding, make_result
 
 MAX_MANIFEST_LENGTH = 100000
 ANDROID_NAMESPACE = "{http://schemas.android.com/apk/res/android}"
@@ -56,6 +56,89 @@ def format_element_evidence(tag_name, permission_name):
     if permission_name:
         return f'<{tag_name} android:name="{permission_name}" />'
     return f"<{tag_name} /> (missing android:name attribute)"
+
+
+def collect_permission_findings(root, catalogue):
+    findings = []
+    notes = []
+    seen_counts = {}
+    missing_attr_count = 0
+
+    for element in root.iter():
+        tag_name = local_tag_name(element.tag)
+        if tag_name not in PERMISSION_TAGS:
+            continue
+
+        permission_name = get_permission_name(element)
+        if not permission_name:
+            missing_attr_count += 1
+            findings.append(
+                make_finding(
+                    category="Missing Permission Attribute",
+                    description=(
+                        f"A <{tag_name}> declaration is missing a valid android:name attribute, "
+                        "so the requested permission could not be identified."
+                    ),
+                    source_type="android_manifest",
+                    evidence=format_element_evidence(tag_name, None),
+                    recommendation=(
+                        "Check the manifest file for incomplete permission tags and add "
+                        "the full android:name attribute."
+                    ),
+                    status="missing_attribute",
+                )
+            )
+            continue
+
+        if permission_name in seen_counts:
+            seen_counts[permission_name] += 1
+            continue
+
+        seen_counts[permission_name] = 1
+        entry = catalogue.get(permission_name)
+
+        if entry:
+            findings.append(
+                make_finding(
+                    category=entry["category"],
+                    description=(
+                        f"{entry['explanation']} Declaring it does not prove actual access, "
+                        "misuse, or surveillance."
+                    ),
+                    source_type="android_manifest",
+                    evidence=format_element_evidence(tag_name, permission_name),
+                    recommendation=entry["recommendation"],
+                    status="declared",
+                )
+            )
+        else:
+            findings.append(
+                make_finding(
+                    category="Unknown Permission",
+                    description=(
+                        f"The permission '{permission_name}' is not listed in the local "
+                        "permission catalogue. This does not mean it is unsafe or malicious."
+                    ),
+                    source_type="android_manifest",
+                    evidence=format_element_evidence(tag_name, permission_name),
+                    recommendation=(
+                        "Review official Android documentation or the app developer's "
+                        "explanation to confirm why this permission is declared."
+                    ),
+                    status="unknown",
+                )
+            )
+
+    for perm_name, count in seen_counts.items():
+        if count > 1:
+            notes.append(f"Duplicate declaration ignored: {perm_name} (appeared {count} times).")
+
+    if missing_attr_count:
+        notes.append(
+            f"Found {missing_attr_count} permission tag(s) without a valid android:name attribute."
+        )
+
+    return findings, notes, len(seen_counts)
 
 
 def parse_manifest_xml(xml_text):
