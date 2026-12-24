@@ -195,14 +195,33 @@ def analyze_manifest(xml_text, permissions_path=PERMISSIONS_PATH):
             error=error,
         )
 
-    # Safe XML parsing and permission extraction are added in the next phases.
-    load_permissions_catalogue(permissions_path)
-    return make_result(
-        analysis_type="android_manifest",
-        findings=[],
-        summary=(
+    root, parse_error = parse_manifest_xml(cleaned)
+    if parse_error:
+        return make_result(
+            analysis_type="android_manifest",
+            summary="XML could not be analyzed.",
+            limitations=MANIFEST_LIMITATIONS,
+            error=parse_error,
+        )
+
+    catalogue = load_permissions_catalogue(permissions_path)
+    findings, notes, unique_count = collect_permission_findings(root, catalogue)
+
+    if findings:
+        summary = (
+            f"Found {len(findings)} finding(s) from {unique_count} unique named "
+            "permission declaration(s)."
+        )
+    else:
+        summary = (
             "No permission declarations (<uses-permission>) were found in this manifest. "
             "This does not prove the app accesses no data or is completely safe."
-        ),
+        )
+
+    return make_result(
+        analysis_type="android_manifest",
+        findings=findings,
+        summary=summary,
         limitations=MANIFEST_LIMITATIONS,
+        notes=notes,
     )
