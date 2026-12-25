@@ -11,6 +11,13 @@ class TestFlaskApp(unittest.TestCase):
         app.config["TESTING"] = True
         self.client = app.test_client()
 
+    def test_home_page_renders_required_sections(self):
+        response = self.client.get("/")
+        self.assertEqual(response.status_code, 200)
+        html = response.get_data(as_text=True)
+        for section_id in ("home", "policy", "permissions", "about"):
+            self.assertIn(f'id="{section_id}"', html)
+
     def test_policy_endpoint_valid_and_empty(self):
         ok_resp = self.client.post(
             "/api/analyze/policy",
