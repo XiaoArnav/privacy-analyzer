@@ -14,6 +14,32 @@ ALLOWED_FIXTURES = {
 }
 
 app = Flask(__name__)
+app.config["MAX_CONTENT_LENGTH"] = 256 * 1024
+
+
+@app.after_request
+def add_security_headers(response):
+    response.headers["X-Content-Type-Options"] = "nosniff"
+    response.headers["X-Frame-Options"] = "DENY"
+    response.headers["Referrer-Policy"] = "no-referrer"
+    response.headers["Content-Security-Policy"] = (
+        "default-src 'self'; style-src 'self'; script-src 'self'; "
+        "connect-src 'self'; object-src 'none'; base-uri 'self'; frame-ancestors 'none'"
+    )
+    return response
+
+
+@app.errorhandler(413)
+def handle_payload_too_large(_error):
+    return (
+        jsonify(
+            {
+                "status": "error",
+                "error": "Submitted input is too large. Please submit a smaller document.",
+            }
+        ),
+        413,
+    )
 
 
 def read_json_object():
