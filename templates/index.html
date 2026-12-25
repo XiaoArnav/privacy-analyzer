@@ -55,6 +55,46 @@
           </li>
         </ul>
 
+        <h3>Privacy Awareness Basics</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">Topic</th>
+                <th scope="col">Why It Matters</th>
+                <th scope="col">Practical Question to Ask</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Location data</td>
+                <td>Approximate or precise coordinates can reveal where a user lives or travels.</td>
+                <td>Does the app need location continuously, or only when I use a map feature?</td>
+              </tr>
+              <tr>
+                <td>Contacts</td>
+                <td>Contact lists include information about other people, not just the device owner.</td>
+                <td>Can I use the app without uploading my entire address book?</td>
+              </tr>
+              <tr>
+                <td>Device identifiers &amp; ads</td>
+                <td>Identifiers and cookies can help recognize returning devices across sessions.</td>
+                <td>Are opt-out or cookie preferences clearly provided?</td>
+              </tr>
+              <tr>
+                <td>Sharing, retention &amp; deletion</td>
+                <td>Policies often explain who receives data and how long records are stored.</td>
+                <td>Is there a concrete retention window and a clear way to request deletion?</td>
+              </tr>
+              <tr>
+                <td>App permissions</td>
+                <td>A manifest lists capabilities an app may request from Android.</td>
+                <td>Does each declared permission match a feature I actually expect to use?</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
         <p>
           <strong>Important note:</strong> Submitted text is processed only to perform
           the requested analysis. This project does not store submitted documents,
@@ -124,10 +164,51 @@
 
       <section id="about" class="page-section" aria-labelledby="about-heading">
         <h2 id="about-heading">About, Methodology, and Limitations</h2>
+        <h3>Purpose</h3>
         <p>
           Privacy Analyzer is a first-year BTech AIML semester project designed to
           demonstrate clear, transparent, beginner-friendly software engineering for
           personal-data privacy awareness.
+        </p>
+
+        <h3>Methodology</h3>
+        <ul>
+          <li>
+            <strong>Privacy policy module:</strong> splits pasted text into sentence-like
+            segments, checks case-insensitive keyword rules from
+            <code>data/privacy_rules.json</code>, avoids duplicate matches for repeated
+            keywords in the same sentence, and marks simple negations and conditional
+            wording conservatively.
+          </li>
+          <li>
+            <strong>Permission module:</strong> rejects unsafe XML declarations, parses
+            XML safely (<code>defusedxml</code> in the Python backend; strict DTD/entity
+            blocking plus <code>DOMParser</code> in static GitHub Pages mode), and looks
+            up declared permissions in <code>data/permissions.json</code>.
+          </li>
+          <li>
+            <strong>Shared output structure:</strong> both engines return versioned
+            findings containing category, description, source type, evidence, and
+            recommendation, which also power the downloadable plain-text report.
+          </li>
+        </ul>
+
+        <h3>Limitations</h3>
+        <ul>
+          <li>Keyword rules cannot interpret legal contracts, subtle wording, or missing disclosures.</li>
+          <li>Finding no matching privacy-policy keywords does <strong>not</strong> mean a policy is safe.</li>
+          <li>A declared Android permission does <strong>not</strong> prove actual data access, misuse, or surveillance.</li>
+          <li>The analyzer does not scan URLs, websites, cookies, live network traffic, or APK binaries.</li>
+          <li>This application does not claim legal compliance, complete security, or AI/ML inference.</li>
+        </ul>
+
+        <h3>Technology Stack</h3>
+        <p>
+          Python, Flask, <code>defusedxml</code> (for safe XML parsing in Python),
+          JSON, HTML, CSS, Vanilla JavaScript, Python <code>unittest</code>, Git/GitHub,
+          and GitHub Actions. When hosted on GitHub Pages, the site runs in static
+          browser-only mode using the same JSON rule files because GitHub Pages does not
+          execute Python servers.
         </p>
       </section>
     </main>
